@@ -26,6 +26,7 @@ least-squares rule. A browser dashboard runs the same detector and weights live 
 | `paper/` | IEEE LaTeX source (`main.tex`, `references.bib`, `figures/`) for Overleaf |
 | `docs/images/` | Dashboard screenshot |
 | `video/` | Coursework presentation video |
+| `media/` | Build photos and source videos (720p), see `media/README.md` |
 
 ## Reproduce the results
 
