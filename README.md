@@ -8,7 +8,7 @@ A fingerless glove carries four FSR400 force sensors behind the guzheng picks an
 pluck, extracts a 0.6 s window and scores the finger (thumb, index, middle, ring) with a closed-form linear
 least-squares rule. A browser dashboard runs the same detector and weights live (Web Serial) or on a replayed CSV.
 
-**Presentation video (4 min 16 s):** [video/Guzheng_IoT_video.mp4](video/Guzheng_IoT_video.mp4)
+**Presentation video (4 min 16 s):** [video/Guzheng_IoT_video.mp4](video/Guzheng_IoT_video.mp4) · [YouTube](https://youtu.be/XNJHHHYITU8)
 
 ![Dashboard replaying a recorded performance](docs/images/dashboard_replay.png)
 
