@@ -8,6 +8,8 @@ A fingerless glove carries four FSR400 force sensors behind the guzheng picks an
 pluck, extracts a 0.6 s window and scores the finger (thumb, index, middle, ring) with a closed-form linear
 least-squares rule. A browser dashboard runs the same detector and weights live (Web Serial) or on a replayed CSV.
 
+**Presentation video (4 min 16 s):** [video/Guzheng_IoT_video.mp4](video/Guzheng_IoT_video.mp4)
+
 ![Dashboard replaying a recorded performance](docs/images/dashboard_replay.png)
 
 ## Repository layout
@@ -23,6 +25,7 @@ least-squares rule. A browser dashboard runs the same detector and weights live 
 | `results/` | Outputs: metrics, confusion counts, per-take results, event tables, `model.json`, built `dashboard.html` |
 | `paper/` | IEEE LaTeX source (`main.tex`, `references.bib`, `figures/`) for Overleaf |
 | `docs/images/` | Dashboard screenshot |
+| `video/` | Coursework presentation video |
 
 ## Reproduce the results
 
