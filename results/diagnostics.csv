@@ -1,0 +1,12 @@
+quantity,value
+own_channel_largest_range_pct,22.3
+own_channel_mean_range_adc,7.95
+all_channel_mean_range_adc,7.98
+rest_noise_sd_adc_mean,3.49
+imu_median_eta2_finger,0.256
+imu_median_eta2_take,0.094
+pressure_median_eta2_finger,0.021
+pressure_median_eta2_take,0.062
+imu_features_take_gt_finger,7
+pressure_features_take_gt_finger,12
+pressure_features_nonconstant,12

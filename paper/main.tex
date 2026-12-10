@@ -1,0 +1,372 @@
+% DESE71003 coursework -- editable IEEE conference paper.
+% Overleaf: use pdfLaTeX (default), Main document = main.tex.
+% Before submission: replace the two URLs on the cover page (\CodeDataLink, \VideoLink).
+\documentclass[conference,a4paper,10pt]{IEEEtran}
+\IfFileExists{cite.sty}{\usepackage{cite}}{}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+
+% Coursework: at least 10 pt for all textual material, including captions,
+% abstract, author block, table text and references.
+\let\small\normalsize
+\let\footnotesize\normalsize
+
+\newcommand{\StudentName}{Wenxing Jiang}
+\newcommand{\StudentCID}{06093004}
+\newcommand{\CodeDataLink}{\url{https://github.com/Eurus479/Sensing-IOT}}
+\newcommand{\VideoLink}{[Presentation video URL]}
+\newcommand{\PaperTitle}{Recognising the Plucking Finger During Guzheng Practice}
+\newcommand{\PaperSubtitle}{A wearable study of finger-pad pressure and hand motion}
+\newcommand{\Fig}[1]{Fig.~\ref{#1}}
+\newcommand{\Tab}[1]{Table~\ref{#1}}
+
+\begin{document}
+
+% Required course cover. No images or page number.
+\onecolumn
+\thispagestyle{empty}
+\begin{center}
+\vspace*{35mm}
+IMPERIAL COLLEGE LONDON\\[3mm]
+DYSON SCHOOL OF DESIGN ENGINEERING\\[7mm]
+DESE71003 -- Sensing and Internet of Things\\[30mm]
+{\LARGE\bfseries \PaperTitle\par}
+\vspace{5mm}
+{\itshape \PaperSubtitle\par}
+\vspace{30mm}
+{\large\bfseries Coursework Project Report\par}
+\vspace{5mm}
+Student name: \StudentName\\[2mm]
+CID: \StudentCID\\[5mm]
+10 December 2026\\[22mm]
+{\large\bfseries Supporting Material\par}
+\vspace{5mm}
+Code and data: \CodeDataLink\\[3mm]
+Presentation video: \VideoLink
+\end{center}
+
+\clearpage
+\twocolumn
+\setcounter{page}{1}
+\pagestyle{plain}
+
+\title{\PaperTitle}
+\author{\IEEEauthorblockN{\StudentName{} (CID: \StudentCID)}
+\IEEEauthorblockA{Dyson School of Design Engineering, Imperial College London, UK\\
+DESE71003 -- Sensing and Internet of Things}}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+I built a sensing glove and a local web dashboard to review which finger a guzheng player used during practice. Four finger-pad force sensors and a hand-mounted inertial unit stream synchronised 100~Hz data over USB. Events are found from smoothed hand angular speed, cut into 0.6~s windows and scored with a closed-form linear least-squares rule rather than a trained machine-learning model. Validation that held out whole recordings selected the combined pressure-and-motion rule. It identified the scheduled finger in 62 of 130 evaluable test movements (47.7\%, chance 25\%). The analysis shows why accuracy stayed modest: the pressure pads stayed near their noise floor, middle and ring movements looked alike at the back of the hand, and hand posture changed between recordings. The dashboard runs the same detector live or on replayed files.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Guzheng, wearable sensing, force-sensing resistor, inertial measurement unit, signal processing, Web Serial.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\subsection{Motivation}
+When I practise the guzheng, I sometimes want to check which finger I used for a particular note. I can play the same note with my thumb or index finger, so hearing its pitch afterwards tells me little about that choice. I wanted a wearable that could record my plucking movements while I played (\Fig{fig:playing}). I began with no programming experience, so linking a physical pluck to a recorded signal and a finger label was itself a learning goal.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\columnwidth]{playing_side.jpg}
+\caption{Actual plucking posture. The pick tips extend beyond the taped finger pads.}
+\label{fig:playing}
+\end{figure}
+
+\subsection{Related Work and Research Gap}
+Glove-based systems capture hand posture with bend, force or inertial sensors on each finger~\cite{dipietro2008}, and body-worn inertial sensing follows a chain of segmentation, windowing and feature extraction~\cite{bulling2014,banos2014}. Zhou and Liu~\cite{zhou2023} built a guzheng practice system that recognises fingering gestures and gives feedback. My prototype addresses an earlier step: identifying the finger used for an isolated pluck while the player keeps wearing normal picks. Because the picks leave no room for a sensor at the string, I tested whether finger-pad sensors add information to hand motion.
+
+\subsection{Two Measurements of One Action}
+The wearable combines two heterogeneous, synchronised time series. The XIAO nRF52840 Sense carries an LSM6DS3TR-C with three accelerometer and three gyroscope axes~\cite{seeed,lsm6ds3}, which describe the hand as a whole. Four FSR400 sensors respond to force at the individual finger pads; their resistance falls under load~\cite{interlink}. Because the plucking tips stay exposed, the FSRs measure indirect loading through the pick rather than force at the string (\Fig{fig:mounting}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[t]{0.42\columnwidth}
+\centering
+\includegraphics[width=\linewidth]{wearable_back.jpg}\\
+(a)
+\end{minipage}\hspace{4mm}
+\begin{minipage}[t]{0.42\columnwidth}
+\centering
+\includegraphics[width=\linewidth]{wearable_side.jpg}\\
+(b)
+\end{minipage}
+\caption{Wearable mounting: (a) board fixed to the back of the hand; (b) lead slack allows the thumb to move.}
+\label{fig:mounting}
+\end{figure}
+
+\subsection{Objectives and Scope}
+The sensing component records and characterises the pressure and motion channels with timestamps. The IoT component is a browser dashboard that detects each pluck and reports the likely finger (thumb, index, middle or ring), live or from a file. Pressure-only, motion-only and combined inputs are compared on identical held-out windows. I deliberately did not train a machine-learning classifier: a closed-form linear rule keeps every step inspectable and lets the report focus on what the signals can and cannot show. This study evaluates one performer; a complete piece is used only to illustrate replay.
+
+\subsection{System Architecture}
+In \Fig{fig:arch}, the glove samples the pluck and one USB serial stream feeds either the Python recorder or the browser. Offline analysis fits the weights embedded in the dashboard; all processing stays local.
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,
+  box/.style={draw=black!65, rounded corners=2pt, align=center, inner sep=2.5pt, text width=#1},
+  ext/.style={box=#1, fill=black!6},
+  hw/.style={box=#1, fill=blue!7},
+  sw/.style={box=#1, fill=orange!9},
+  ui/.style={box=#1, fill=green!9},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, black!70},
+  lab/.style={font=\normalsize, fill=white, inner sep=1pt}]
+\node[ext=23mm] (hand) at (14,0) {\textbf{Player's pluck}\\pad load,\\hand rotation};
+\node[hw=29mm] (sens) at (52,0) {\textbf{Glove sensors}\\4$\times$FSR400 dividers\\6-axis IMU (I$^2$C)};
+\node[hw=31mm] (mcu) at (95,0) {\textbf{XIAO nRF52840}\\12-bit ADC, 100~Hz\\$t_{\mu s}$ + 10 values};
+\node[ui=42mm] (dash) at (159,0) {\textbf{Browser dashboard}\\Web Serial $\rightarrow$ detector\\$\rightarrow$ linear finger scores\\finger, hand, trace, history};
+\node[box=40mm, draw=black!35, dashed, fill=white] (note) at (23,-27) {\raggedright Each row: board time ($\mu$s), 4 pressure channels (ADC), 3 accelerations (g), 3 angular velocities (\textdegree/s).};
+\node[sw=26mm] (rec) at (64,-27) {\textbf{record.py}\\labelled CSV};
+\node[sw=27mm] (csv) at (103,-27) {\textbf{CSV store}\\14 raw files};
+\node[sw=42mm] (ana) at (159,-27) {\textbf{Offline Python analysis}\\smooth, detect, window\\40 features, least squares\\grouped validation};
+\draw[arr] (hand) -- (sens);
+\draw[arr] (sens) -- (mcu);
+\draw[arr] (mcu) -- node[lab, above] {USB serial (live)} (dash);
+\draw[arr] (mcu.south) -- ++(0,-6) -| node[lab, pos=.25, above] {USB serial (recording)} (rec.north);
+\draw[arr] (rec) -- (csv);
+\draw[arr] (csv) -- (ana);
+\draw[arr] (ana) -- node[lab, right, align=left] {weights\\(model.json)} (dash);
+\draw[arr, dashed] (csv.north east) -- node[lab, left, pos=.55] {replay\ } (dash.south west);
+\end{tikzpicture}
+\caption{System architecture. Grey: external input; blue: wearable hardware; orange: recording and offline analysis on the laptop; green: practice feedback in the browser. No data leave the player's computer.}
+\label{fig:arch}
+\end{figure*}
+
+\section{Hardware Design and Fabrication}
+\subsection{Fabricating the Instrumented Picks}
+Each FSR was connected to a flexible lead and taped against the base of a standard guzheng pick, leaving the string-contact tip free (Appendix, \Fig{fig:assembly}).
+
+\subsection{Why Keep the Leads Long and the Breadboard?}
+Cloth tape holds the plug-in joints and leaves enough slack to reach the strings freely (Appendix, \Fig{fig:palm}). I kept the mini breadboard because, compared with it, a soldered board would not noticeably reduce the size or weight of the wearable, so I saved the time for recording and analysis. As plug-in joints are less secure, every channel was checked before recording.
+
+
+\subsection{Four Independent Channels}
+Each FSR forms its own voltage divider~\cite{interlink}: it connects the 3.3~V rail to a separate analogue input, with a 10~k$\Omega$ resistor from that input to ground (thumb A0, index A1, middle A2, ring A4). Pressing each pad separately confirmed that only its channel changed (\Fig{fig:circuit}; Appendix, \Fig{fig:bench}).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.8\columnwidth]{circuit.jpg}
+\caption{Four parallel sensor branches. An Arduino Uno represents the controller in the drawing library; the build uses the XIAO pins stated in the text.}
+\label{fig:circuit}
+\end{figure}
+
+\section{Data Acquisition and Denoising}
+\subsection{Recording Workflow, Sampling and Protocol}
+The firmware samples on a fixed 10~ms timer. Dividing the number of intervals by elapsed board time gave 100.0~Hz in every recording. Each USB serial row holds a board timestamp in microseconds, four uncalibrated 12-bit pressure readings, three accelerations in g and three angular velocities in degrees per second. A Python recorder adds a trial label and writes CSV; the raw files are never edited.
+
+A pluck's above-threshold burst of hand angular speed lasts a median of 0.10~s (IQR 0.08--0.13~s), so 100~Hz resolves it with about ten points, and the 50~Hz Nyquist frequency lies well above the main content of such a short burst~\cite{shannon1949}, while each row (about 64 bytes) needs only 6.4~kB/s. USB was chosen over Bluetooth for a loss-free, ordered stream and power during long takes. After a first test on stretched elastic bands, all recordings were made on the instrument (Appendix, \Fig{fig:elastic}, \Fig{fig:recording}). \Tab{tab:data} lists the data set.
+
+\begin{table}[!t]\caption{Recorded data (100~Hz, 10 channels per row).}\label{tab:data}\centering
+\begin{tabular}{@{}lrrr@{}}\toprule Purpose & Takes & Duration (s) & Rows\\\midrule
+Training plucks & 4 & 443.7 & 44{,}375\\
+Test plucks & 4 & 414.6 & 41{,}467\\
+Rest (start, end) & 2 & 94.2 & 9{,}424\\
+Short piece & 4 & 287.7 & 28{,}775\\\midrule
+Total & 14 & 1240.2 & 124{,}041\\\bottomrule\end{tabular}\end{table}
+
+\subsection{Complete Training Recordings}
+Each pluck take comprised four blocks of ten intended plucks with one finger per block. In the training takes the detector returned 40, 41, 40 and 40 candidate peaks (\Fig{fig:signals}). Labels follow the block orders in Section~V; one superseded take was excluded.
+
+\begin{figure}[!t]
+\centering\includegraphics[width=\columnwidth]{signals.pdf}
+\caption{Complete training takes. (a) Four finger-pad channels. (b) Hand angular speed with candidate peaks marked. Both panels share the time axis and take order.}\label{fig:signals}
+\end{figure}
+
+\subsection{Rest and Between-Pluck Troughs}
+I compared 0.50~s windows from the two rest recordings with the quietest 0.50~s between consecutive plucks in each training block, leaving 0.30~s on either side of each peak. Median angular speed was 3.98 and 3.95~\textdegree/s at rest and 6.63--8.41~\textdegree/s in the troughs (\Fig{fig:rest}). Between plucks the hand stays an order of magnitude below the 80~\textdegree/s threshold.
+
+\begin{figure}[!t]
+\centering\includegraphics[width=0.92\columnwidth]{rest.pdf}
+\caption{Window-mean angular speed. Curves give the percentage of windows at or below each speed. Dashed: dedicated rest; solid: troughs between training plucks.}\label{fig:rest}
+\end{figure}
+
+\subsection{Denoising and Event Selection}
+Detection and measurement use two different filters. For timing, the gyroscope magnitude is smoothed with a centred five-sample moving average~\cite{smithmoving}, truncated at the file edges:
+\begin{equation}
+s_n=\sqrt{\omega_{x,n}^2+\omega_{y,n}^2+\omega_{z,n}^2},\qquad
+\bar s_n=\frac{1}{|K_n|}\sum_{k\in K_n}s_k,
+\end{equation}
+where $K_n=\{n-2,\dots,n+2\}$ within the recording. Samples with $\bar s_n\ge\theta=80$~\textdegree/s are candidates. Consecutive candidates belong to one group if they are at most $\Delta=0.45$~s apart, and a group $G$ is kept if $|G|\ge4$. Its centre is the smoothed maximum,
+\begin{equation}
+c=\arg\max_{n\in G}\bar s_n .
+\end{equation}
+For measurement, each of the ten channels $j$ is passed through a three-sample centred median~\cite{tukey1977}, repeating the end sample at each edge:
+\begin{equation}
+\tilde x_{n,j}=\operatorname{median}\left(x_{n-1,j},\,x_{n,j},\,x_{n+1,j}\right).
+\end{equation}
+The averaging removes jitter that could split one burst, while the median removes single-sample spikes without shifting edges (\Fig{fig:smooth}); no pluck is short enough to be lost this way.
+
+\begin{figure}[!t]
+\centering\includegraphics[width=\columnwidth]{smoothing.pdf}
+\caption{Before and after smoothing around one training pluck. (a) The five-sample mean keeps the burst shape but removes jitter on the crest. (b) The three-sample median removes an isolated 120-count spike on the index pad while keeping the baseline.}\label{fig:smooth}
+\end{figure}
+
+Each event window is $W_c=\{\tilde{\mathbf x}_n: c-30\le n\le c+30\}$, 61 samples or 0.6~s (\Fig{fig:window}). A gap above 3.8~s starts a new block. A take had to contain four blocks, and a block was scored only if it held exactly ten candidates. Across eight takes, 26 of 32 blocks met this rule, so each split retained 130 windows from 160 intended plucks (81.25\%). A count of ten shows that the detector agreed with the plan. It does not prove that each candidate was a single clean string contact.
+
+\begin{figure}[!t]
+\centering\includegraphics[width=\columnwidth]{event_window.pdf}
+\caption{Extracting one event window. Red dots are smoothed samples above the dashed 80~\textdegree/s threshold; the triangle marks the centre; the shaded band is the 61-sample window passed to feature extraction.}\label{fig:window}
+\end{figure}
+
+\section{Descriptive Statistics}
+The unit of analysis is one retained window. \Tab{tab:stats} summarises the training windows. Pressure is the range (maximum minus minimum) of the scheduled finger's filtered channel; motion is the largest gyroscope magnitude in the window.
+
+\begin{table}[!h]\caption{Training events. Median [first, third quartile].}\label{tab:stats}\centering
+\begin{tabular}{@{}lrcc@{}}\toprule Finger & $n$ & Pressure (ADC) & Speed (\textdegree/s)\\\midrule
+Thumb & 30 & 8 [7, 8.8] & 209 [183, 217]\\
+Index & 30 & 8 [6, 8] & 192 [161, 209]\\
+Middle & 40 & 8 [7, 8] & 197 [154, 220]\\
+Ring & 30 & 8 [8, 9.8] & 200 [144, 235]\\\bottomrule\end{tabular}\end{table}
+
+All four fingers share a median pressure range of eight ADC counts, 0.2\% of the 4095-count scale, and the speed ranges overlap (Appendix, \Fig{fig:spread}). Neither single measure separates the fingers. All ten channels and their directions were therefore kept, since equal peak speeds can involve different rotation axes.
+
+
+\section{Scoring the Plucking Finger}
+\subsection{Features and Linear Scores}
+Each channel contributes its maximum, minimum, mean and population standard deviation over $W_c$: 16 pressure features, 24 IMU features, 40 combined. Each feature is standardised with the mean $\mu$ and standard deviation $\sigma$ of the fitting windows, $z=(x-\mu)/\sigma$. Following the classical indicator-matrix method~\cite{hastie}, a thumb window has target row $(1,0,0,0)$, and the other fingers have a one in their own column. All four score columns are fitted at once by least squares with an intercept:
+\begin{equation}
+\widehat B=\arg\min_B\lVert Y-\tilde ZB\rVert_F^2,\qquad
+\hat f=\arg\max_k\,(\tilde z\widehat B)_k ,
+\end{equation}
+where $\tilde Z=[Z\;\mathbf 1]$. This single matrix computation has no iterations or tuning parameters and yields a $41\times4$ weight table. As a reference only, a regularised multinomial logistic model~\cite{logreg} was run on the same windows.
+
+\subsection{Labels and Validation Protocol}
+Finger identity comes from the block schedule. The four training takes used T-I-M-R, I-T-R-M, M-I-T-R and R-M-I-T (T thumb, I index, M middle, R ring); the test takes used T-R-M-I, I-T-R-M, M-I-T-R and R-M-I-T. I reviewed the block orders after recording, but individual plucks were not checked against video. An empty stroke, a multi-string pluck or a light touch inside a block keeps the block's label.
+
+Neighbouring windows from one recording are strongly correlated, so validation must hold out whole recordings rather than random rows~\cite{saeb2017}. I held out one training take at a time, refitted scaling and weights on the other three, and then fitted on all four training takes to score the four test takes. Time, take and block order are never inputs. The dashboard configuration was chosen by total held-out training accuracy only.
+
+\begin{table}[!t]\caption{Held-out training take: correct windows per fold (ordinary least squares).}\label{tab:cv}\centering
+\begin{tabular}{@{}lrrrr@{}}\toprule Held-out take & $n$ & Pressure & IMU & Combined\\\midrule
+01 & 20 & 6 & 3 & 5\\
+02 & 30 & 4 & 13 & 14\\
+03 & 40 & 9 & 17 & 18\\
+04 & 40 & 10 & 15 & 17\\\midrule
+Total & 130 & 29 & 48 & \textbf{54}\\\bottomrule\end{tabular}\end{table}
+
+\Tab{tab:cv} shows that the combined rule won only narrowly over IMU alone, and that the folds disagree strongly: holding out take 01 left the rule below chance. \Fig{fig:weights} shows the final weights. The largest magnitudes sit on the mean $y$ and $z$ acceleration, which mostly encode the direction of gravity, that is, how the hand is tilted while it plucks. Pressure weights are small.
+
+\begin{figure}[!t]\centering\includegraphics[width=\columnwidth]{weights.pdf}
+\caption{Standardised weights of the selected combined rule. Each channel block holds max, min, mean and SD from left to right; the black line separates pressure from IMU features.}\label{fig:weights}\end{figure}
+
+\section{Testing and Practice Feedback}
+\subsection{Transfer to Separate Test Recordings}
+\begin{table}[!t]\caption{Correct finger predictions out of 130 in each evaluation. CV holds out one training take at a time.}\label{tab:scores}\centering
+\begin{tabular}{@{}llrrr@{}}\toprule Model & Inputs & CV & Test & Test (\%)\\\midrule
+Least squares & Pressure & 29 & 35 & 26.9\\
+Least squares & IMU & 48 & 66 & 50.8\\
+Least squares & Combined & \textbf{54} & \textbf{62} & \textbf{47.7}\\
+Logistic (ref.) & Pressure & 27 & 33 & 25.4\\
+Logistic (ref.) & IMU & 29 & 71 & 54.6\\
+Logistic (ref.) & Combined & 28 & 63 & 48.5\\\bottomrule\end{tabular}\end{table}
+
+The selected combined rule identified 62/130 scheduled fingers on the separate test takes (47.7\%), with a mean per-finger recall of 49.2\% (\Tab{tab:scores}). Uniform guessing gives 25\%, and always predicting one of the largest test classes gives 30.8\%. The logistic reference scored best on test with motion alone (71/130) but worst in validation (29/130), so method rankings depend on the held-out recordings. Pressure alone stayed near chance.
+
+\begin{figure}[!t]\centering\includegraphics[width=\columnwidth]{accuracy_by_take.pdf}
+\caption{Accuracy of the least-squares rule for each take. (a) Validation folds. (b) Test takes. Dashed line: chance (25\%).}\label{fig:bytake}\end{figure}
+
+\begin{figure}[!t]\centering
+\begin{minipage}[c]{0.50\columnwidth}\centering\includegraphics[width=\linewidth]{confusion.pdf}\end{minipage}\hfill
+\begin{minipage}[c]{0.46\columnwidth}\caption{Test confusion counts for the dashboard rule. Rows: scheduled finger; columns: prediction. Shading shows row recall.}\label{fig:confusion}\end{minipage}
+\end{figure}
+
+\Fig{fig:bytake} shows how unevenly this accuracy is spread. Test takes 02 and 04 reached 21/40 and 25/40, while take 01 reached 11/30 and take 03, which kept only two complete blocks, 5/20. The confusion counts (\Fig{fig:confusion}) show that the thumb was easiest (20/30) and that middle was called ring as often as middle (14 each).
+
+\subsection{Why Is the Accuracy Not Higher?}
+Five causes, each visible in the data, explain most of the gap.
+
+\emph{1) The pressure pads carried almost no finger information.} The scheduled finger's channel had the largest range in only 22.3\% of windows, below the 25\% expected by chance, and its mean range (7.95 counts) equalled the mean of all four channels (7.98). Rest noise had a standard deviation of 3.5 counts, so a typical pluck moved the pad by roughly two noise widths (\Fig{fig:diag}a). Every non-constant pressure feature varied more between recordings than between fingers (\Fig{fig:diag}b). The FSR sits behind the pick base, so the string force passes through the rigid pick and tape and reaches the pad only weakly. FSRs also need a minimum force before their resistance falls~\cite{interlink}, and with a fixed 10~k$\Omega$ divider small forces produce only small voltage changes. The isolated spikes in \Fig{fig:smooth}(b) are more likely lead or tape movement than plucking force.
+
+\begin{figure}[!t]\centering\includegraphics[width=\columnwidth]{diagnostics.pdf}
+\caption{Diagnostics on all 260 retained windows. (a) Mean range of each pressure channel by scheduled finger; rest-noise SD is 3.5 counts. (b) Share of each feature's variance explained by finger versus by recording (between-group $\eta^2$); dashed line: equal shares.}\label{fig:diag}\end{figure}
+
+\emph{2) The IMU sees the hand, not the finger.} One sensor on the back of the hand records the reaction of the whole hand. The thumb moves in a different plane from the other fingers and was recognised best. Middle and ring share tendons and neural drive, and they are the least independent pair of fingers~\cite{hagerross2000,zatsiorsky2000}, so their hand-level signatures are similar.
+
+\emph{3) Hand posture changed between recordings.} Finger explained a median 26\% of IMU-feature variance, but recording still explained 9\%, and for 7 of 24 IMU features recording mattered more. The strongest weights rely on mean acceleration, which encodes hand tilt (\Fig{fig:weights}). A small change in glove position or in where my hand sat relative to the strings can therefore shift the scores of every finger together.
+
+\emph{4) The labels are block-level.} The finger label is taken from the schedule, not checked per pluck. Slips such as empty strokes or touching two strings remain inside a block, and the detector centres on the hand's speed peak, which need not coincide with string contact. Some ``errors'' may therefore be label errors, so 47.7\% is a conservative figure for the sensing itself.
+
+\emph{5) Few windows for many weights.} Each validation fold fitted 164 weights from 90--110 windows. Validation (41.5\%) was lower than test (47.7\%), which points to unstable weights rather than a fixed bias. The test files were also examined during development, so a fresh session would give a stricter estimate.
+
+These findings point to concrete next steps: move the force sensor to the pick--nail interface or add a gain stage, add small IMUs or bend sensors on the fingers themselves, record a short calibration pose at the start of each session to remove hand tilt, and label each pluck from synchronised video.
+
+\subsection{Four Performances of a Piece}
+I froze the selected rule and processed four performances of the same short piece (\Fig{fig:song}). The detector proposed 29, 25, 22 and 28 movements; one event lacked a complete window, leaving 103 predictions. Close plucks can merge within the 0.45~s grouping interval and hand adjustments can add events, so without note-level labels these recordings demonstrate replay, not accuracy.
+
+\begin{figure}[!t]\centering\includegraphics[width=0.8\columnwidth]{song_timeline.pdf}
+\caption{Predictions during four performances. Each dot is the predicted finger and time for one complete candidate window.}\label{fig:song}\end{figure}
+
+\subsection{Web Dashboard and Software Check}
+The player selects the glove's USB port in the browser through the Web Serial API~\cite{webserial}. It runs the same detector and weights as Python and shows the latest finger on a hand diagram, a 3~s speed trace and the last twelve predictions (\Fig{fig:dash}); CSV replay uses the same code path. Fed recorded rows in order, the JavaScript detector matched Python on all 130 test and 103 song windows.
+
+\begin{figure}[!t]\centering\includegraphics[width=\columnwidth]{dashboard_replay.png}
+\caption{Dashboard replaying song take 01: latest prediction, highlighted fingertip, three-second angular-speed trace with the 80~\textdegree/s line, and the recent history.}\label{fig:dash}\end{figure}
+
+\subsection{Efficiency, Latency, Security and Scalability}
+The browser keeps a 180-row buffer and needs 160 multiply--adds per event. Latency is set by the algorithm: an event closes only after 0.45~s without an above-threshold sample and after 30 samples beyond its centre, so feedback arrives roughly half a second after a pluck. This suits review between phrases rather than note-by-note correction; end-to-end device latency was not measured. Web Serial requires an explicit user gesture to grant the port, and traces never leave the computer, which protects potentially identifying motion data. One browser serves one glove; a classroom version would need wireless links, device identities, access control and per-player calibration.
+
+\section{Reflection and Conclusion}
+The project moved from bench checks and elastic-band tests to guzheng recordings, then to analysis and the dashboard. The recorded volume (about 21 minutes) is far below a week of data because every take requires playing; more takes on separate days would best test the posture effect. My main lesson was that a correctly wired sensor can still carry little information: the pressure pads worked electrically but sat in the wrong place.
+
+In conclusion, the glove identified the plucking finger at about twice chance (47.7\%) with a transparent linear rule, and the dashboard turns this into a replayable practice timeline. Sensor placement and session-to-session posture, not the scoring method, limit accuracy, so better sensing is the priority for the next version.
+
+% References and declarations are outside the maximum six main-text pages.
+\clearpage
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\section*{Author Contribution and AI Declaration}
+The author designed the experiment, built and wore the glove, tested its sensor channels, recorded all data, and took the photographs and drew the circuit illustration. Generative AI tools (OpenAI ChatGPT/Codex and Anthropic Claude, December 2026) assisted with language polishing and grammar, drafting and restructuring the report text, code writing, data processing and the code-generated figures, page layout, and uploading the repository to GitHub. All numerical results come from the author's recorded CSV files, and the author is responsible for the labels, interpretation and final submission.
+
+\begin{figure*}[p]
+\centering
+{\scshape Appendix: Prototype and Recording Photographs\par}
+\vspace{6mm}
+\newcommand{\pick}[2]{\begin{minipage}[t]{0.2\textwidth}\centering\includegraphics[width=\linewidth]{#1}\\[1mm](#2)\end{minipage}}
+\pick{pick_connect.jpg}{a}\hspace{4mm}\pick{pick_wrap.jpg}{b}\hspace{4mm}\pick{pick_position.jpg}{c}\hspace{4mm}\pick{pick_secure.jpg}{d}
+\caption{Assembly sequence for one pick: (a) connect the lead, (b) wrap the joint, (c) position the FSR pad, (d) secure the pick.}
+\label{fig:assembly}
+
+\vspace{6mm}
+\begin{minipage}[b]{0.62\textwidth}\centering
+\begin{minipage}[b]{0.49\linewidth}\centering\includegraphics[height=42mm]{breadboard.jpg}\\[1mm](a)\end{minipage}\hfill
+\begin{minipage}[b]{0.49\linewidth}\centering\includegraphics[height=42mm]{bench.jpg}\\[1mm](b)\end{minipage}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.34\textwidth}\centering\includegraphics[height=42mm]{wearable_palm.jpg}\\[1mm]\phantom{(a)}\end{minipage}
+
+\begin{minipage}[t]{0.62\textwidth}
+\caption{(a) The four instrumented picks wired to the XIAO breadboard. (b) Serial-monitor bench check with the completed glove.}
+\label{fig:bench}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.34\textwidth}
+\caption{Palm view. Four pick tips project beyond the tape; the little finger has no sensor.}
+\label{fig:palm}
+\end{minipage}
+
+\vspace{6mm}
+\begin{minipage}[t]{0.42\textwidth}
+\centering\includegraphics[width=\linewidth]{elastic_band.jpg}
+\caption{Early plucking test on a stretched elastic band.}
+\label{fig:elastic}
+\end{minipage}\hspace{10mm}
+\begin{minipage}[t]{0.42\textwidth}
+\centering\includegraphics[width=\linewidth]{guzheng_recording.jpg}
+\caption{Recording on the guzheng with the glove and laptop.}
+\label{fig:recording}
+\end{minipage}
+
+\vspace{6mm}
+\includegraphics[width=0.46\textwidth]{event_spread.pdf}
+\caption{Training windows by scheduled finger: pressure range and peak angular speed. Each dot is one window; black bars mark medians; horizontal jitter separates overlapping points.}
+\label{fig:spread}
+\end{figure*}
+\end{document}

@@ -1,0 +1,170 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Guzheng Practice</title>
+<style>
+:root{--paper:#f5f1e7;--ink:#233a31;--soft:#526356;--rule:#c8c8b5;--red:#a64b34;--serif:"Cormorant Garamond","Baskerville","Iowan Old Style",Georgia,serif;--sans:"Inter","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:15px/1.5 var(--sans);background:radial-gradient(ellipse at 88% 6%,#ebe4d2a8,transparent 52%),var(--paper)}
+main{max-width:1090px;margin:auto;padding:clamp(18px,4vw,52px) clamp(18px,5vw,60px) 24px}
+header{position:relative;isolation:isolate;overflow:hidden;min-height:132px;display:flex;align-items:center;border-top:3px solid var(--ink);border-bottom:1px solid var(--rule)}
+.mast{z-index:1;padding:24px 0 22px}.mast h1{font:500 clamp(42px,6.3vw,79px)/.99 var(--serif);letter-spacing:-.055em;margin:0}.mast em{font-weight:400}.mast p{color:var(--soft);margin:11px 0 0}
+.zheng{position:absolute;width:41%;height:100%;right:0;top:0;z-index:-1}
+nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:16px 0;border-bottom:1px solid var(--rule)}
+button,.filebtn{position:relative;font:600 13px/1 var(--sans);border:1px solid #929e8f;border-radius:4px;padding:11px 15px;color:var(--ink);background:transparent;cursor:pointer}
+#usb{background:var(--ink);color:#faf6e9;border-color:var(--ink)}button:hover:not(:disabled),.filebtn:hover{filter:brightness(.88)}button:disabled,.filebtn:has(input:disabled){opacity:.45;cursor:default}
+input{position:absolute;width:1px;height:1px;clip-path:inset(50%)}button:focus-visible,.filebtn:focus-within{outline:3px solid var(--red);outline-offset:3px}
+#status{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--soft);font-size:13px;overflow-wrap:anywhere}#status:before{content:'';width:7px;height:7px;flex:none;border-radius:100%;background:var(--led,#9d9f8c)}
+body.running{--led:#487953}
+.readout{display:grid;grid-template-columns:minmax(170px,1.12fr) minmax(176px,.90fr) minmax(200px,1fr);align-items:center;min-height:285px;border-bottom:1px solid var(--rule)}
+h2,.handcap{margin:0;font:600 11px/1.5 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--soft)}
+#finger{font:italic 500 clamp(50px,6.4vw,85px)/1.12 var(--serif);letter-spacing:-.045em;display:block;margin:12px 0 7px}.empty{opacity:.62}#time,#scale,.muted{font-size:13px;color:var(--soft)}
+.handwrap{margin:8px 0 12px;text-align:center}.handcap{font-size:10px}.handwrap svg{width:min(100%,230px);height:auto;display:block;margin:auto}
+.tip{opacity:0;pointer-events:none}.tip.on{opacity:1}.halo{fill:#b75e39;opacity:.19}.rim{stroke:var(--red);stroke-width:1.6;fill:#f8eddb;fill-opacity:.78}.core{fill:var(--red);stroke:#fff5df;stroke-width:.9}
+.chart{border-left:1px solid var(--rule);padding-left:22px}.chart canvas{height:98px;width:100%;display:block;margin:14px 0 6px}.chart small{display:block}
+.timeline{padding:19px 0 15px;border-bottom:1px solid var(--rule)}.tlhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}#n{font:13px var(--sans);color:var(--soft)}.history{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px;min-height:41px}.history:empty:before{content:'Plucks will appear here as you play.';color:var(--soft);font-size:13px;padding-top:5px}
+.item{border-left:2px solid #9ea997;background:#e9eadd;padding:4px 11px 4px 8px;font:500 18px var(--serif)}.item:first-child{border-color:var(--red);background:#f0e4d5}.item small{display:block;color:var(--soft);font:11px var(--sans);margin-top:4px;font-variant-numeric:tabular-nums}
+footer{color:var(--soft);font-size:12px;padding-top:13px}
+@media(max-width:760px){.readout{grid-template-columns:1fr 1fr}.chart{grid-column:1/-1;border-left:0;border-top:1px solid var(--rule);padding:16px 0}.chart canvas{height:70px;margin:4px 0}.handwrap svg{max-width:172px}.zheng{opacity:.5;width:33%}.mast p{max-width:70%}}
+@media(max-width:480px){#status{width:100%;margin-left:0}.mast{padding:19px 0}header{min-height:110px}.mast p{font-size:13px}.zheng{width:26%;opacity:.36}button,.filebtn{padding:10px 11px}.handwrap svg{max-width:151px}#finger{font-size:46px}}
+</style></head><body><main>
+<header><div class="mast"><h1>Guzheng <em>practice</em></h1><p>Follow your plucking hand in real time or replay a recording.</p></div><svg class="zheng" viewBox="0 0 370 150" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><defs><linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".35" stop-color="white" stop-opacity=".78"/><stop offset="1" stop-color="white"/></linearGradient><mask id="fret"><rect width="370" height="150" fill="url(#fade)"/></mask></defs><g mask="url(#fret)" transform="rotate(-9 190 70)"><path d="M-32 88 Q182 21 407 35 L411 113 Q163 102 -29 158Z" fill="#d5c2a0" opacity=".29"/><g fill="none" stroke="#6e735e" stroke-linecap="round"><path d="M-30 88 Q156 25 405 34 M-32 153 Q155 96 405 108" stroke-width="1.4"/><path d="M-32 158 Q151 102 405 113" stroke-width=".6"/></g><path d="M144 61.0 l8 -14.0 l6 13.0 q-6 -4 -14 1" fill="#696e59" opacity=".62"/><path d="M-28 92.0 Q55 66 152 47.0 Q283 28.0 412 32.0" fill="none" stroke="#6f7463" stroke-width=".78"/><path d="M149 65.6 l8 -14.8 l6 13.8 q-6 -4 -14 1" fill="#696e59" opacity=".62"/><path d="M-28 97.1 Q55 71 157 50.8 Q283 33.5 412 37.8" fill="none" stroke="#6f7463" stroke-width=".78"/><path d="M154 70.2 l8 -15.6 l6 14.6 q-6 -4 -14 1" fill="#696e59" opacity=".62"/><path d="M-28 102.2 Q55 76 162 54.6 Q283 39.0 412 43.6" fill="none" stroke="#6f7463" stroke-width=".78"/><path d="M159 74.8 l8 -14.0 l6 13.0 q-6 -4 -14 1" fill="#696e59" opacity=".62"/><path d="M-28 107.3 Q55 81 167 60.8 Q283 44.5 412 49.4" fill="none" stroke="#6f7463" stroke-width=".78"/><path d="M164 79.4 l8 -14.8 l6 13.8 q-6 -4 -14 1" fill="#696e59" opacity=".62"/><path d="M-28 112.4 Q55 86 172 64.6 Q283 50.0 412 55.2" fill="none" stroke="#6f7463" stroke-width=".78"/><path d="M169 84.0 l8 -15.6 l6 14.6 q-6 -4 -14 1" fill="#696e59" opacity=".62"/><path d="M-28 117.5 Q55 91 177 68.4 Q283 55.5 412 61.0" fill="none" stroke="#6f7463" stroke-width=".78"/><path d="M174 88.6 l8 -14.0 l6 13.0 q-6 -4 -14 1" fill="#696e59" opacity=".62"/><path d="M-28 122.6 Q55 96 182 74.6 Q283 61.0 412 66.8" fill="none" stroke="#6f7463" stroke-width=".78"/><path d="M179 93.19999999999999 l8 -14.8 l6 13.8 q-6 -4 -14 1" fill="#696e59" opacity=".62"/><path d="M-28 127.7 Q55 101 187 78.4 Q283 66.5 412 72.6" fill="none" stroke="#6f7463" stroke-width=".78"/><path d="M184 97.8 l8 -15.6 l6 14.6 q-6 -4 -14 1" fill="#696e59" opacity=".62"/><path d="M-28 132.8 Q55 106 192 82.2 Q283 72.0 412 78.4" fill="none" stroke="#6f7463" stroke-width=".78"/><path d="M189 102.4 l8 -14.0 l6 13.0 q-6 -4 -14 1" fill="#696e59" opacity=".62"/><path d="M-28 137.9 Q55 111 197 88.4 Q283 77.5 412 84.2" fill="none" stroke="#6f7463" stroke-width=".78"/><path d="M194 107.0 l8 -14.8 l6 13.8 q-6 -4 -14 1" fill="#696e59" opacity=".62"/><path d="M-28 143.0 Q55 116 202 92.2 Q283 83.0 412 90.0" fill="none" stroke="#6f7463" stroke-width=".78"/><path d="M199 111.6 l8 -15.6 l6 14.6 q-6 -4 -14 1" fill="#696e59" opacity=".62"/><path d="M-28 148.1 Q55 121 207 96.0 Q283 88.5 412 95.8" fill="none" stroke="#6f7463" stroke-width=".78"/></g></svg></header>
+<nav aria-label="Recording controls"><button id="usb">Connect glove</button><label class="filebtn">Replay CSV<input id="file" type="file" accept=".csv" aria-label="Replay a recorded CSV file"></label><button id="stop" disabled>Stop</button><span id="status" role="status">Ready to connect</span></nav>
+<article class="readout" aria-label="Performance monitor">
+<section><h2>Latest prediction</h2><strong id="finger" class="empty">—</strong><span id="time">Waiting for a pluck</span></section>
+<figure class="handwrap"><svg id="hand" viewBox="0 0 280 262" role="img" aria-labelledby="handTitle">
+<title id="handTitle">Back of the right hand. Waiting for a prediction.</title>
+<defs>
+ <linearGradient id="paperwash" x1="0" y1="0" x2=".92" y2="1" gradientUnits="objectBoundingBox">
+ <stop stop-color="#e1e5d7"/><stop offset=".4" stop-color="#fbf7e9"/><stop offset=".78" stop-color="#efe8d5"/><stop offset="1" stop-color="#d8d7c3"/></linearGradient>
+ <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(29)"><path d="M0 0V6" stroke="#a3a085" opacity=".36" stroke-width=".65"/></pattern>
+ <path id="outline" d="M102 246 C103 229 100 216 92 203 C82 190 70 180 59 165 L35 135 C29 127 30 120 36 117 C41 114 47 117 53 122 L81 148 Q88 152 85 139 L72 61 C70 49 74 42 82 41 C91 40 95 46 97 57 L110 111 Q112 117 113 108 L112 33 C112 22 117 16 125 16 C134 16 138 22 138 33 L144 107 Q146 113 148 105 L153 45 C154 35 159 29 167 30 C175 31 179 38 178 47 L177 116 Q178 121 181 114 L191 74 C194 64 199 60 205 62 C212 64 215 70 213 79 L205 137 C203 161 205 182 196 201 C190 215 183 226 182 246 Q146 252 102 246Z"/>
+</defs>
+<g fill="none" stroke="#beb89f" opacity=".48" stroke-width=".65"><path d="M20 212 Q117 180 257 139 M20 218 Q119 184 257 142 M20 224 Q122 188 257 145 M20 230 Q125 192 257 148 M20 236 Q128 196 257 151"/></g>
+<use href="#outline" fill="url(#paperwash)" stroke="#526251" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M89 155Q103 174 108 200Q91 180 81 170ZM185 185Q194 173 200 153Q202 192 183 211Z" fill="url(#hatch)"/>
+<g fill="#eee8d7" stroke="#88927c" stroke-width="1">
+ <path d="M34 126 Q31 121 36 119 Q39 116 44 120 L48 124 Q44 130 40 131Z"/>
+ <path d="M76 53 Q75 46 82 45 Q89 44 91 53 L92 58 Q85 62 77 59Z"/>
+ <path d="M116 29 Q116 20 125 20 Q133 20 134 29 L134 35 Q126 39 117 35Z"/>
+ <path d="M157 44 Q157 35 165 34 Q174 35 174 43 L173 50 Q165 52 157 48Z"/>
+ <path d="M195 74 Q196 66 202 65 Q210 66 209 73 L208 79 Q202 81 195 77Z"/>
+</g>
+<g fill="none" stroke="#8c9480" stroke-linecap="round" stroke-width="1.05">
+ <path d="M80 78q6 2 13-2m-11 6q5 1 11-2 M118 58q7 2 14-1m-12 5q5 1 10-1 M155 72q7 2 15 1m-13 3q4 2 11 1 M191 97q6 3 13 2 M54 148q5-1 9-5"/>
+ <path d="M97 137q8-3 15-1m12-6q8-4 16-2m14 7q7-3 15 0m12 7q5-1 10 1 M105 149c3 15 12 35 17 52m14-63c-1 18 1 35 4 59m22-51q-8 25-10 49 M104 232q15 5 29 4m13 1q12 1 25-2" opacity=".72"/>
+</g>
+<g class="tip" id="tip-0" transform="translate(40 123)"><circle class="halo" r="17"/><circle class="rim" r="12"/><circle class="core" r="6"/></g>
+<g class="tip" id="tip-1" transform="translate(83 52)"><circle class="halo" r="17"/><circle class="rim" r="12"/><circle class="core" r="6"/></g>
+<g class="tip" id="tip-2" transform="translate(125 27)"><circle class="halo" r="17"/><circle class="rim" r="12"/><circle class="core" r="6"/></g>
+<g class="tip" id="tip-3" transform="translate(166 42)"><circle class="halo" r="17"/><circle class="rim" r="12"/><circle class="core" r="6"/></g>
+</svg>
+<figcaption class="handcap">Right hand · Back view</figcaption></figure>
+<section class="chart"><h2>Hand rotation</h2><canvas id="wave" width="610" height="110" aria-label="Hand angular speed in degrees per second"></canvas><small id="scale">Last 3 s · Angular speed (°/s)</small></section></article>
+<section class="timeline"><div class="tlhead"><h2>Last 12 plucks</h2><span id="n">0 predictions</span></div><div id="history" class="history"></div></section>
+<footer>Processed on this device. Close the Arduino Serial Monitor and recorder before connecting the glove.</footer></main>
+<script>
+'use strict';
+const model=__MODEL_JSON__, names=['Thumb','Index','Middle','Ring'], $=id=>document.getElementById(id);
+function classify(window){
+ const features=[];
+ for(let j=0;j<10;j++){
+  const col=window.map(r=>r[j]),mean=col.reduce((a,b)=>a+b,0)/col.length;
+  features.push(Math.max(...col),Math.min(...col),mean,Math.sqrt(col.reduce((a,v)=>a+(v-mean)**2,0)/col.length));
+ }
+ const z=features.slice(model.start,model.stop).map((v,i)=>(v-model.mean[i])/model.scale[i]);
+ const scores=model.weights.map((row,k)=>row.reduce((s,v,j)=>s+v*z[j],model.bias[k]));
+ return scores.indexOf(Math.max(...scores));
+}
+class Detector{
+ constructor(emit){this.emit=emit;this.rows=[];this.base=0;this.next=0;this.group=null}
+ at(i){return this.rows[i-this.base]}
+ add(t,v){this.rows.push({t,v,s:Math.hypot(...v.slice(7))});this.advance(false);if(this.rows.length>180){this.rows.shift();this.base++}}
+ advance(end){
+  const last=this.base+this.rows.length-1;
+  while(this.next<=(end?last:last-2)){
+   const i=this.next++,t=this.at(i).t;
+   if(this.group&&t-this.group.last>.45)this.close();
+   let sum=0,n=0;
+   for(let k=Math.max(0,i-2);k<=Math.min(last,i+2);k++){sum+=this.at(k).s;n++}
+   const speed=sum/n;
+   if(speed>=80){
+    if(!this.group)this.group={count:0,max:-1};
+    const g=this.group;g.count++;g.last=t;
+    if(speed>g.max){g.max=speed;g.i=i;g.t=t;g.window=null}
+   }
+   const g=this.group;
+   if(g&&!g.window&&g.i>=30&&last>=g.i+30+(end?0:1)){
+    g.window=[];
+    for(let k=g.i-30;k<=g.i+30;k++){
+     const a=this.at(Math.max(0,k-1)).v,b=this.at(k).v,c=this.at(Math.min(last,k+1)).v;
+     g.window.push(b.map((v,j)=>Math.max(Math.min(a[j],v),Math.min(Math.max(a[j],v),c[j]))));
+    }
+   }
+  }
+  if(end)this.close();
+ }
+ close(){const g=this.group;this.group=null;if(g && g.count>=4 && g.window)this.emit(g.t,classify(g.window))}
+}
+let reader,port,active=false,run=0,total,elapsed,previous,trace,detector,seen;
+let currentPulse;
+function highlightFinger(f){
+ const hasFinger = f >= 0 && f < names.length;
+ if(currentPulse)currentPulse.cancel();
+ for(let i=0;i<names.length;i++)$('tip-'+i).classList.toggle('on',i===f);
+ $('finger').classList.toggle('empty',!hasFinger);
+ $('handTitle').textContent=hasFinger?'Back of the right hand. '+names[f]+' fingertip highlighted.':'Back of the right hand. Waiting for a prediction.';
+ if(hasFinger && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const halo=$('tip-'+f).querySelector('.halo');
+  if(halo.animate)currentPulse=halo.animate([{opacity:.64},{opacity:.19}],{duration:450,easing:'ease-out'});
+ }
+}
+function show(t,f){
+ highlightFinger(f);
+ $('finger').textContent=names[f];$('time').textContent=t.toFixed(2)+' s';
+ const d=document.createElement('div');d.className='item';d.textContent=names[f];const time=document.createElement('small');time.textContent=t.toFixed(2)+' s';d.append(time);$('history').prepend(d);
+ if($('history').children.length>12)$('history').lastChild.remove();
+ $('n').textContent=(++total)+(total===1?' prediction':' predictions');
+}
+function draw(){
+ const c=$('wave').getContext('2d'), w=c.canvas.width,h=c.canvas.height,max=Math.max(100,...trace.map(r=>r.s));
+ c.clearRect(0,0,w,h);c.strokeStyle='#adb7af';c.setLineDash([4,5]);c.beginPath();c.moveTo(0,h-80/max*(h-5));c.lineTo(w,h-80/max*(h-5));c.stroke();c.setLineDash([]);
+ c.strokeStyle='#28654f';c.lineWidth=2;c.beginPath();trace.forEach((r,k)=>{const x=(r.t-elapsed+3)*w/3,y=h-r.s/max*(h-5);if(k)c.lineTo(x,y);else c.moveTo(x,y)});c.stroke();
+ $('scale').textContent='Last 3 s · Range 0–'+Math.ceil(max)+' °/s · Dashed line: 80 °/s';
+}
+function reset(msg){
+ highlightFinger(-1);document.body.classList.add("running");
+ active=true;total=0;seen=0;elapsed=0;previous=null;trace=[];detector=new Detector(show);
+ $('status').textContent=msg;$('finger').textContent='—';$('history').replaceChildren();$('time').textContent='Waiting for a pluck';$('n').textContent='0 predictions';
+ $('usb').disabled=$('file').disabled=true;$('stop').disabled=false;draw();return ++run
+}
+function finish(){document.body.classList.remove("running");active=false;$('usb').disabled=$('file').disabled=false;$('stop').disabled=true}
+function sample(line){
+ const p=line.trim().split(',');if(p.length===12)p.shift();
+ if(p.length!==11||p.some(v=>!v.trim()))return false;
+ const [stamp,...v]=p.map(Number);if(!Number.isInteger(stamp)||stamp<0||stamp>=2**32||!v.every(Number.isFinite))return false;
+ if(previous!==null){const dt=((stamp-previous+2**32)%2**32)/1e6;if(dt>0 && dt<.0005)throw Error('Use the 100 Hz sketch with microsecond timestamps.');if(dt>1){detector=new Detector(show);trace=[]}elapsed+=dt}
+ previous=stamp;detector.add(elapsed,v);trace.push({t:elapsed,s:Math.hypot(...v.slice(7))});while(trace.length&&(trace[0].t<elapsed-3||trace.length>600))trace.shift();
+ if(++seen%10===0)draw();return true;
+}
+$('stop').onclick=async()=>{active=false;$('status').textContent='Stopped';if(reader)await reader.cancel()};
+$('usb').onclick=async()=>{
+ if(!navigator.serial){$('status').textContent='Open the local page in desktop Edge or Chrome to connect via USB.';return}
+ reset('Choose the glove’s serial port');
+ try{
+  port=await navigator.serial.requestPort();if(!active)return;
+  await port.open({baudRate:115200});reader=port.readable.getReader();const decoder=new TextDecoder();let buf='',bad=0;
+  $('status').textContent='Connected · Waiting for samples';
+  while(active){const {value,done}=await reader.read();if(done||!active)break;
+   buf+=decoder.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();
+   if(buf.length>8192)throw Error('No line breaks in the serial data.');
+   for(const line of lines){if(sample(line))$('status').textContent='Live USB stream';else if(++bad>30&&!seen)throw Error('Check the serial output: expected a timestamp and ten sensor values.')}
+  }
+  if(active)$('status').textContent='Connection ended';
+ }catch(e){$('status').textContent=e.name==='NotFoundError'?'Port selection cancelled':(e.name==='NetworkError'?'Could not read the glove. Check the connection and close other serial apps.':e.name==='Error'?e.message:'Could not open the port. Check the connection and permissions.')}
+ finally{if(reader){reader.releaseLock();reader=null}if(port){try{await port.close()}catch{}port=null}finish()}
+};
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;reset('Replaying · '+f.name);
+ try{const lines=(await f.text()).split(/\r?\n/),start=performance.now();
+  for(let i=0;i<lines.length&&active;i++){sample(lines[i]);if(i%10===0)await new Promise(r=>setTimeout(r,Math.max(0,Math.min(1000,elapsed*1000-performance.now()+start))))}
+  if(active){detector.advance(true);draw();$('status').textContent=seen?'Replay complete':'No valid sensor rows found.'}
+ }catch(e){$('status').textContent=e.name==='Error'?e.message:'Could not read this recording.'}finally{finish();$('file').value=''}
+};
+</script></body></html>
